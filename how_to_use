@@ -1,0 +1,93 @@
+How to Run the System — Complete Guide
+
+REQUIREMENTS**\*\*\*\***
+Before running the system, make sure these are installed on the computer:
+SoftwareVersionPurposePython3.10 or higherProgramming languageMySQL8.0Database servermysql-connector-pythonAnyConnects Python to MySQLreportlabAnyGenerates PDF receipts #####**\*\*\***
+
+---
+
+STEP 1 — Install Python
+
+Download from https://www.python.org/downloads/
+During installation tick "Add Python to PATH"
+
+---
+
+STEP 2 — Install MySQL
+
+Download from https://dev.mysql.com/downloads/installer/
+During installation choose "Server Only"
+Set a password and remember it
+
+---
+
+STEP 3 — Install Required Libraries
+Open Command Prompt and type:
+pip install mysql-connector-python
+pip install reportlab
+pip install PyInstall
+
+---
+
+STEP 4 — Set Up the Database
+
+Open your loan_system folder in VS Code
+Open database_setup.py
+Make sure the password matches your MySQL password
+Run it once:
+
+python database_setup.py
+You should see:
+Database created!
+Users table created!
+Borrowers table created!
+Loans table created!
+Repayments table created!
+Default admin user created!
+Database setup is complete.
+
+---
+
+STEP 5 — Run the System
+In VS Code terminal type:
+python login.py
+The login screen will open!
+
+---
+
+DEFAULT LOGIN CREDENTIALS
+Username Password Role admin admin123 Administrator
+
+PROJECT FILES
+loan_system/
+database_setup.py — sets up database
+login.py — login screen
+dashboard.py — main menu
+register_borrower.py — register clients
+search_borrower.py — search clients
+apply_loan.py — create loans
+loan_receipt.py — PDF receipts
+record_repayment.py — record payments
+view_reports.py — view reports
+manage_users.py — manage staff
+change_password.py — change password
+about.py — about screen
+
+**\*\*\*\*** IMPORTANT NOTES **\*\***\***\*\***
+
+MySQL service must be running before starting the system
+Run database_setup.py only once — running it again won't delete existing data
+PDF receipts are saved in the same folder as your project files
+Default admin password should be changed after first login
+
+To share the system with BIM Global:
+
+---
+
+Copy the entire loan_system folder to their computer
+Install Python, MySQL and the two libraries
+Update the password in all .py files to match their MySQL password
+Run database_setup.py once
+Run login.py to start
+
+**\*\***\*\*\***\*\***GUIDE_TO_USE**\*\*\*\***\*\*\***\*\*\*\***
