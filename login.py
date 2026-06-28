@@ -1,18 +1,18 @@
 import tkinter as tk
 from tkinter import messagebox
-import mysql.connector
-
-# ----Connect to database----
-def get_connection():
-    return mysql.connector.connect(host="localhost",user="root",password="bwire",database="bim_loan_system")
+from database_setup import get_connection
+from dashboard import open_dashboard
 
 # ----Login function----
-def login():
-    username = username_entry.get()
-    password = password_entry.get()
+def login(username,password,window):
     
-    if username == "" or password == "":
+    #check for empty field
+    if not username or not password:
         messagebox.showwarning("Warning", "Please enter username and password.")
+        return
+    
+    if len(password) < 8:
+        messagebox.showwarning("Warning", "Password must at least must be 8 characters long.")
         return
     try:
         connection = get_connection()
@@ -26,43 +26,50 @@ def login():
         
         if user:
             window.destroy()
-            import dashboard
-            dashboard.open_dashboard(user[1])
+            open_dashboard(user[1])
         else:
             messagebox.showerror("Error", "Wrong username or password.")
                 
     except Exception as e:
         messagebox.showerror("Error", str(e))
+        
+def open_login_window():    
+    #----Build the window----
+    window = tk.Tk()
+    window.title("BIM Global Loan Management System")
+    window.geometry("400x300")
+    window.configure(bg="#1a3c5e")   
+
+    # Title
+    tk.Label(window, text="BIM Global Business Ltd",
+    font=("Arial",25, "bold"), bg="#1a3c5e", fg="white").pack(pady=20)
+
+    # subtitle
+    tk.Label(window,text="Loan Management System", font=("Arial", 16), bg="#1a3c5e", fg="white").pack(pady=40)
     
-#----Build the window----
-window = tk.Tk()
-window.title("BIM Global Loan Management System")
-window.geometry("400x300")
-window.configure(bg="#1a3c5e")   
+    #create frame for username, password label and entry
+    main_frame = tk.Frame(window,relief='raised',bg="#1a3c5e")
+    main_frame.pack() 
+    
+    # username
+    tk.Label(main_frame, text="Username:", bg="#1a3c5e", fg="white", font=("Arial", 14)).grid(row=0,column=0,pady=10,padx=10)
 
-# Title
-tk.Label(window, text="BIM Global Business Ltd",
-font=("Arial",16, "bold"), bg="navy", fg="white").pack(pady=20)
+    username_entry = tk.Entry(main_frame, font=('Arial',11), width=25)
+    username_entry.grid(row=0,column=1,pady=(10,5),padx=10)
 
-# subtitle
-tk.Label(window,text="Loan Management System", font=("Arial", 11), bg="navy", fg="white").pack()
+    #password
+    tk.Label(main_frame, text="Password:", bg="#1a3c5e", fg="white", font=('Arial', 14)).grid(row=1,column=0,pady=10,padx=10)
 
-# username
-tk.Label(window, text="Username", bg="navy", fg="white", font=("Arial", 10)).pack(pady=(20,5))
+    password_entry = tk.Entry(main_frame, font=('Arial',11), show="*", width=25)
+    password_entry.grid(row=1,column=1,pady=(10,5),padx=10)
 
-username_entry = tk.Entry(window, font=('Arial',11), width=25)
-username_entry.pack()
+    # Login button
+    tk.Button(main_frame, text="LOGIN", font=("Arial", 11, "bold"), bg="orange",fg="white", width=15, command=lambda:login(username_entry.get().strip(),password_entry.get().strip(),window)).grid(row=2,column=1,columnspan=2,pady=(10,0))
 
-#password
-tk.Label(window, text="Password", bg="navy", fg="white", font=('Arial', 11)).pack(pady=(10, 5))
+    # Start the window 
+    window.mainloop()
 
-password_entry = tk.Entry(window, font=('Arial',11), width=25)
-password_entry.pack()
-
-# Login button
-tk.Button(window, text="LOGIN", font=("Arial", 11, "bold"), bg="orange",fg="white", width=15, command=login).pack(pady=20)
-
-# Start the window 
-window.mainloop()
+if __name__ == "__main__":
+    open_login_window()    
      
         

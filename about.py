@@ -1,6 +1,6 @@
 import tkinter as tk
 
-def open_about():
+def open_about_window():
     win = tk.Tk()
     win.title("About")
     win.geometry("500x550")
@@ -137,3 +137,6 @@ def open_about():
     ).pack(pady=15)
 
     win.mainloop()
+
+if __name__ == "__main__":
+    open_about_window()    

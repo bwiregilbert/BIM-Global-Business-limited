@@ -1,14 +1,6 @@
 import tkinter as tk
 from tkinter import messagebox, ttk
-import mysql.connector
-
-def get_connection():
-    return mysql.connector.connect(
-        host="localhost",
-        user="root",
-        password="bwire",
-        database="bim_loan_system"
-    )
+from database_setup import get_connection
 
 def save_user(full_name, username, password, role, window):
     if full_name == "" or username == "" or password == "" or role == "":
@@ -58,12 +50,12 @@ def delete_user(table, window):
             messagebox.showinfo("Success", "User deleted successfully!")
             # Refresh the table
             window.destroy()
-            open_manage_users()
+            open_manage_users_window()
 
         except Exception as e:
             messagebox.showerror("Error", f"Full error: {str(e)}")
 
-def open_add_user():
+def open_add_user_window():
     win = tk.Tk()
     win.title("Add New User")
     win.geometry("400x380")
@@ -130,7 +122,7 @@ def open_add_user():
 
     win.mainloop()
 
-def open_manage_users():
+def open_manage_users_window():
     win = tk.Tk()
     win.title("Manage Users")
     win.geometry("700x450")
@@ -197,7 +189,7 @@ def open_manage_users():
         bg="orange",
         fg="white",
         width=15,
-        command=open_add_user
+        command=open_add_user_window
     ).pack(side="left", padx=10)
 
     tk.Button(
@@ -221,3 +213,5 @@ def open_manage_users():
     ).pack(side="left", padx=10)
 
     win.mainloop()
+if __name__ == "__main__":
+    open_manage_users_window()    

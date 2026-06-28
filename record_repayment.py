@@ -1,15 +1,7 @@
 import tkinter as tk
 from tkinter import messagebox
-import mysql.connector
+from database_setup import get_connection
 import datetime
-
-def get_connection():
-    return mysql.connector.connect(
-        host="localhost",
-        user="root",
-        password="bwire",
-        database="bim_loan_system"
-    )
 
 def get_active_loans():
     connection = get_connection()
@@ -72,7 +64,7 @@ def save_repayment(loan_id, amount_paid, window):
     except Exception as e:
         messagebox.showerror("Error", f"Full error: {str(e)}")
 
-def open_record_repayment():
+def open_record_repayment_window():
     win = tk.Tk()
     win.title("Record Repayment")
     win.geometry("450x350")

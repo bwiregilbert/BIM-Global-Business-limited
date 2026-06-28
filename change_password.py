@@ -1,16 +1,9 @@
 import tkinter as tk
 from tkinter import messagebox
-import mysql.connector
+from database_setup import get_connection
 
-def get_connection():
-    return mysql.connector.connect(
-        host="localhost",
-        user="root",
-        password="bwire",
-        database="bim_loan_system"
-    )
 
-def open_change_password(username):
+def open_change_password_window(username):
     win = tk.Tk()
     win.title("Change Password")
     win.geometry("400x350")
@@ -66,9 +59,9 @@ def open_change_password(username):
     confirm_entry.pack()
 
     def update_password():
-        current = current_entry.get()
-        new = new_entry.get()
-        confirm = confirm_entry.get()
+        current = current_entry.get().strip()
+        new = new_entry.get().strip()
+        confirm = confirm_entry.get().strip()
 
         # Validate fields
         if current == "" or new == "" or confirm == "":
@@ -138,3 +131,6 @@ def open_change_password(username):
     ).pack()
 
     win.mainloop()
+
+if __name__ == "__main__":
+    open_change_password_window("Administrator")    

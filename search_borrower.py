@@ -1,14 +1,6 @@
 import tkinter as tk
 from tkinter import messagebox, ttk
-import mysql.connector
-
-def get_connection():
-    return mysql.connector.connect(
-        host="localhost",
-        user="root",
-        password="bwire",
-        database="bim_loan_system"
-    )
+from database_setup import get_connection
 
 def open_edit_borrower(borrower_id, full_name, phone, address, id_number, table_window):
     win = tk.Tk()
@@ -72,7 +64,7 @@ def open_edit_borrower(borrower_id, full_name, phone, address, id_number, table_
             win.destroy()
             # Refresh the search window
             table_window.destroy()
-            open_search_borrower()
+            open_search_borrower_window()
 
         except Exception as e:
             messagebox.showerror("Error", f"Full error: {str(e)}")
@@ -199,7 +191,7 @@ def delete_selected(table, win):
             connection.close()
             messagebox.showinfo("Success", f"{full_name} deleted successfully!")
             win.destroy()
-            open_search_borrower()
+            open_search_borrower_window()
 
         except Exception as e:
             messagebox.showerror("Error", f"Full error: {str(e)}")        
@@ -219,7 +211,7 @@ def edit_selected(table, win):
 
     open_edit_borrower(borrower_id, full_name, phone, address, id_number, win)
 
-def open_search_borrower():
+def open_search_borrower_window():
     win = tk.Tk()
     win.title("Search Borrowers")
     win.geometry("800x500")
@@ -339,3 +331,5 @@ def open_search_borrower():
     load_all_borrowers(table)
 
     win.mainloop()
+if __name__ =="__main__":
+    open_search_borrower_window()    

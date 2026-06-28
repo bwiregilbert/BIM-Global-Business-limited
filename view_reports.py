@@ -1,17 +1,9 @@
 import tkinter as tk
 from tkinter import ttk
-import mysql.connector
+from database_setup import get_connection
 import datetime
 
-def get_connection():
-    return mysql.connector.connect(
-        host="localhost",
-        user="root",
-        password="bwire",
-        database="bim_loan_system"
-    )
-
-def open_view_reports():
+def open_view_reports_window():
     win = tk.Tk()
     win.title("View Reports")
     win.geometry("800x500")

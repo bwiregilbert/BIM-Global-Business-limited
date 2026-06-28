@@ -1,34 +1,30 @@
 import tkinter as tk
 from tkinter import messagebox
-import mysql.connector
-import datetime
-import loan_receipt
-
-def get_connection():
-    return mysql.connector.connect(
-        host="localhost",
-        user="root",
-        password="bwire",
-        database="bim_loan_system"
-    )
+from database_setup import get_connection
+import datetime as dt
+from  loan_receipt import  show_receipt_window
 
 def get_borrowers():
-    connection = get_connection()
-    cursor = connection.cursor()
-    cursor.execute("SELECT id, full_name FROM borrowers")
-    borrowers = cursor.fetchall()
-    cursor.close()
-    connection.close()
-    return borrowers
+    """Returns all borrowers registered"""
+    try:
+        connection = get_connection()
+        cursor = connection.cursor()
+        cursor.execute("SELECT id, full_name FROM borrowers")
+        borrowers = cursor.fetchall()
+        cursor.close()
+        connection.close()
+        return borrowers
+    except Exception as e:
+        messagebox.showerror("Error",f"{str(e)}")
 
 def save_loan(borrower_id,borrower_name, amount, interest_rate, duration, window):
-    if borrower_id == ""or borrower_name == "" or amount == "" or interest_rate == "" or duration == "":
+    if not borrower_id or not borrower_name  or not amount or not interest_rate or not duration:
         messagebox.showwarning("Warning", "Please fill in all fields!")
         return
-
+    
     try:
-        date_issued = datetime.date.today().isoformat()
-        due_date = (datetime.date.today() + datetime.timedelta(days=int(duration) * 30)).isoformat()
+        date_issued = dt.date.today().isoformat()
+        due_date = (dt.date.today() + dt.timedelta(days=int(duration) * 30)).isoformat()
 
         connection = get_connection()
         cursor = connection.cursor()
@@ -46,11 +42,7 @@ def save_loan(borrower_id,borrower_name, amount, interest_rate, duration, window
         window.destroy()
 
         # Show receipt
-        loan_receipt.show_receipt_window(
-            loan_id,
-            borrower_name,
-            amount,
-            interest_rate,
+        show_receipt_window(loan_id,borrower_name,amount,interest_rate,
             duration,
             date_issued,
             due_date
@@ -59,7 +51,7 @@ def save_loan(borrower_id,borrower_name, amount, interest_rate, duration, window
     except Exception as e:
         messagebox.showerror("Error", f"Full error: {str(e)}")
 
-def open_apply_loan():
+def open_apply_loan_window():
     win = tk.Tk()
     win.title("Apply for Loan")
     win.geometry("450x450")
@@ -68,7 +60,7 @@ def open_apply_loan():
     tk.Label(
         win,
         text="Apply for Loan",
-        font=("Arial", 14, "bold"),
+        font=("Arial",25, "bold"),
         bg="navy",
         fg="white"
     ).pack(pady=15)
@@ -132,3 +124,6 @@ def open_apply_loan():
     ).pack()
 
     win.mainloop()
+
+if __name__ == "__main__":
+    open_apply_loan_window()    
