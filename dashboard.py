@@ -14,17 +14,32 @@ def open_dashboard(username):
     dash = tk.Tk()
     dash.title("BIM Global - Dashboard")
     dash.geometry("600x500")
-    dash.configure(bg="#1a3c5e")
+    dash.configure(bg="navy")
     
     # Welcome message a top 
-    tk.Label(dash, text=f"Welcome, {username}!", font=("Arial", 25, "bold"),bg="#1a3c5e", fg="white").pack(pady=15)
+    tk.Label(
+        dash,
+        text=f"Welcome,{username}!",
+        font=("Arial", 25, "bold"),
+        bg="navy",
+        fg="white").pack(pady=15)
     
-    tk.Label(dash, text="BIM Global Loan MAnagement System",font=("Arial", 16), bg="#1a3c5e", fg="white").pack(pady=10)
+    tk.Label(
+        dash,
+        text="BIM Global Loan MAnagement System",
+        font=("Arial", 16),
+        bg="navy",
+        fg="white").pack(pady=10)
     
-    tk.Label(dash, text="What would you like to do today?", font=("Arial", 10), bg="#1a3c5e", fg="lightgray").pack(pady=20)
+    tk.Label(
+        dash,
+        text="What would you like to do today?",
+        font=("Arial", 10),
+        bg="navy",
+        fg="lightgray").pack(pady=20)
     
     # button  frame 
-    btn_frame = tk.Frame(dash, bg="#1a3c5e",)
+    btn_frame = tk.Frame(dash, bg="navy",)
     btn_frame.pack(pady=20)
     
     # register borrower button
@@ -106,7 +121,7 @@ def open_dashboard(username):
     ).grid(row=1,column=2,padx=10,pady=10)
     
     # Bottom buttons frame
-    bottom_frame = tk.Frame(dash, bg="#1a3c5e")
+    bottom_frame = tk.Frame(dash, bg="navy")
     bottom_frame.pack(pady=10)
 
 # change password button     
@@ -114,8 +129,8 @@ def open_dashboard(username):
         bottom_frame,
         text="Change Password",
         font=("Arial", 10, "bold"),
-        bg="#3d4e19",
-        fg="#A19A9A",
+        bg="green",
+        fg="white",
         width=15,
         command=lambda:open_change_password_window(username)
     ).grid(row=0,column=0,sticky="nsew",padx=5,pady=10)
@@ -125,8 +140,8 @@ def open_dashboard(username):
         bottom_frame,
         text="About",
         font=("Arial", 10,"bold"),
-        bg="#977920",
-        fg="#A19A9A",
+        bg="orange",
+        fg="white",
         width=12,
         command=open_about_window
     ).grid(row=0,column=1,sticky="nsew",padx=5,pady=10)
@@ -136,8 +151,8 @@ def open_dashboard(username):
         bottom_frame,
         text="Logout",
         font=("Arial", 12,"bold"),
-        bg="#c92b2b",
-        fg="#A19A9A",
+        bg="red",
+        fg="white",
         width=10,
         command=dash.destroy
     ).grid(row=0,column=3,sticky="nsew",padx=5,pady=10)

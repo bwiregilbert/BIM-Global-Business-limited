@@ -18,7 +18,7 @@ def get_active_loans():
     return loans
 
 def save_repayment(loan_id, amount_paid, window):
-    if loan_id == "" or amount_paid == "":
+    if not loan_id or not amount_paid:
         messagebox.showwarning("Warning", "Please fill in all fields!")
         return
 

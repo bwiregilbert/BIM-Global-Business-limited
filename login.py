@@ -38,27 +38,27 @@ def open_login_window():
     window = tk.Tk()
     window.title("BIM Global Loan Management System")
     window.geometry("400x300")
-    window.configure(bg="#1a3c5e")   
+    window.configure(bg="navy")   
 
     # Title
     tk.Label(window, text="BIM Global Business Ltd",
-    font=("Arial",25, "bold"), bg="#1a3c5e", fg="white").pack(pady=20)
+    font=("Arial",25, "bold"), bg="navy", fg="white").pack(pady=20)
 
     # subtitle
-    tk.Label(window,text="Loan Management System", font=("Arial", 16), bg="#1a3c5e", fg="white").pack(pady=40)
+    tk.Label(window,text="Loan Management System", font=("Arial", 16), bg="navy", fg="white").pack(pady=40)
     
     #create frame for username, password label and entry
-    main_frame = tk.Frame(window,relief='raised',bg="#1a3c5e")
+    main_frame = tk.Frame(window,relief='raised',bg="navy")
     main_frame.pack() 
     
     # username
-    tk.Label(main_frame, text="Username:", bg="#1a3c5e", fg="white", font=("Arial", 14)).grid(row=0,column=0,pady=10,padx=10)
+    tk.Label(main_frame, text="Username:", bg="navy", fg="white", font=("Arial", 14)).grid(row=0,column=0,pady=10,padx=10)
 
     username_entry = tk.Entry(main_frame, font=('Arial',11), width=25)
     username_entry.grid(row=0,column=1,pady=(10,5),padx=10)
 
     #password
-    tk.Label(main_frame, text="Password:", bg="#1a3c5e", fg="white", font=('Arial', 14)).grid(row=1,column=0,pady=10,padx=10)
+    tk.Label(main_frame, text="Password:", bg="navy", fg="white", font=('Arial', 14)).grid(row=1,column=0,pady=10,padx=10)
 
     password_entry = tk.Entry(main_frame, font=('Arial',11), show="*", width=25)
     password_entry.grid(row=1,column=1,pady=(10,5),padx=10)

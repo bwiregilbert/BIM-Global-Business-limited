@@ -3,25 +3,33 @@ from tkinter import messagebox
 from database_setup import get_connection
 from datetime import date
 
-def save_brrower(full_name,phone,address,id_number,window):
+def save_brrower(full_name,phone,address,id_number,job,collateral,guarantor,guarantorphone,window):
     
     #check for empty fields
-    if not full_name or not phone or not id_number or not address:
+    if not full_name or not phone or not id_number or not address or not job or not collateral or not guarantor or not guarantorphone:
         messagebox.showwarning("Warning", "Please fill in all the required fields.")
         return
     
-    #check for phone number and NiN has few characters than required
-    if len(phone) < 10 or len(id_number) < 14:
+    #check for NIN has few characters than required
+    if len(id_number) < 14 or len(id_number) > 14:
         messagebox.showwarning("Warning", "Fill in the required number of characters")
         return
-    
+    #check for correct length of phone
+    if len(phone) < 10 or len(phone) > 10:
+        messagebox.showwarning("Warning", "Number should not be less than 10 or more character.")
+        return
+
+    #check guarantor phone length
+    if len(guarantorphone) < 10 or len(guarantorphone ) > 10:
+        messagebox.showwarning("Warning","Number should not be less than 10 or more character.")
+        return 
     try:
         connection = get_connection()
         cursor = connection.cursor()
         
         today = date.today()
         today_str = today.strftime("%Y-%m-%d")
-        cursor.execute("INSERT INTO borrowers (full_name, phone, address, id_number, date_registered) VALUES(%s,%s,%s,%s,%s)", (full_name,phone,address,id_number, today_str))
+        cursor.execute("INSERT INTO borrowers (full_name,phone,address,occupation,collateral,id_number,guarantor_name,guarantor_phone,date_registered) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s)", (full_name.title(),phone,address.title(),id_number,job.title(),collateral.title(),guarantor.title(),guarantorphone, today_str))
         
         connection.commit()
         cursor.close()
@@ -53,7 +61,7 @@ def open_register_borrower_window():
         bg="navy",
         fg="white",
         font=("Arial",10,)).grid(row=0,column=0)
-    name_entry = tk.Entry(frame1,font=("Arail", 15), width=30)
+    name_entry = tk.Entry(frame1,font=("Arial", 15), width=30)
     name_entry.grid(row=1,column=0,padx=10,pady=10)
     
     # phone
@@ -69,12 +77,21 @@ def open_register_borrower_window():
     # address
     tk.Label(
         frame1,
-        text="Address",
+        text="Address *",
         bg="navy",
         fg="white",
-        font=("Arial",10)).grid(row=0,column=2)
+        font=("Arial",10)).grid(row=0,column=1)
     address_entry = tk.Entry(frame1, font=("Arial",15), width=30)
-    address_entry.grid(row=1,column=2,padx=10,pady=10)
+    address_entry.grid(row=1,column=1,padx=10,pady=10)
+
+    # occupation 
+    tk.Label(
+        frame1,
+        text="Occupation *",
+        bg="navy",
+        fg="white",font=("Arial",10)).grid(row=2,column=1)
+    occupation_entry = tk.Entry(frame1, font=("Arial",15),width=30)
+    occupation_entry.grid(row=3,column=1,padx=10)
     
     # id number
     tk.Label(
@@ -82,10 +99,40 @@ def open_register_borrower_window():
         text="Nation ID Number *",
         bg="navy",
         fg='White',
-        font=("Arial", 10)).grid(row=2,column=2)
+        font=("Arial", 10)).grid(row=4,column=0)
     id_entry = tk.Entry(frame1,font=("Arial",15), width=30)
-    id_entry.grid(row=3,column=2,padx=10)
+    id_entry.grid(row=5,column=0,padx=10)
 
+    # collateral
+    tk.Label(
+        frame1,
+        text="Collateral *",
+        bg="navy",
+        fg="white",
+        font=("Arial",10)).grid(row=4,column=1)
+    collateral_entry = tk.Entry(frame1,font=("Arial",15),width=30)
+    collateral_entry.grid(row=5,column=1)
+
+    #guarantor name label
+    tk.Label(
+        frame1,
+        text="Guarantor name *",
+        bg="navy",
+        fg="white",font=("Arial",10)).grid(row=6,column=0)
+    guarantor_entry = tk.Entry(
+        frame1,
+        font=("Arial",15),width=30)
+    guarantor_entry.grid(row=7,column=0)
+
+    #guarantor phone label
+    tk.Label(
+        frame1,
+        text="Guarantor phone *",
+        bg="navy",
+        fg="white",font=("Arial",10)).grid(row=6,column=1)
+    GPhone_entry = tk.Entry(frame1,font=("Arial",15),width=30)
+    GPhone_entry.grid(row=7,column=1)
+    
     #save button and cancel button frame
     frame2 = tk.Frame(win,bg="navy",relief="raised")
     frame2.pack() 
@@ -102,6 +149,10 @@ def open_register_borrower_window():
             phone_entry.get().strip(),
             address_entry.get().strip(),
             id_entry.get().strip(),
+            occupation_entry.get().strip(),
+            collateral_entry.get().strip(),
+            guarantor_entry.get().strip(),
+            GPhone_entry.get().strip(),
             win)).grid(row=0,column=0,padx=5,pady=10)
     
     # cancel button
