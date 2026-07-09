@@ -106,9 +106,9 @@ def open_apply_loan_window():
         command=lambda: save_loan(
             selected_borrower.get().split(" - ")[0],
             selected_borrower.get().split(" - ")[1],
-            amount_entry.get(),
-            interest_entry.get(),
-            duration_entry.get(),
+            amount_entry.get().strip(),
+            interest_entry.get().strip(),
+            duration_entry.get().strip(),
             win
         )
     ).pack(pady=20)

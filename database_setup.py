@@ -2,6 +2,7 @@ import mysql.connector
 
 #Connect to MySQL
 def get_connection():
+    '''Creates connection to the database and returns that connection'''
     return mysql.connector.connect(
         host='localhost',
         user='root',

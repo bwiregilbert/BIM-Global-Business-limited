@@ -158,9 +158,7 @@ def open_dashboard(username):
     ).grid(row=0,column=3,sticky="nsew",padx=5,pady=10)
     
     dash.mainloop()
-    
 # test the dashboard directly
 if __name__ == "__main__":
     open_dashboard('Administrator')
-    
     

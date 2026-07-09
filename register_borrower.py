@@ -29,7 +29,9 @@ def save_brrower(full_name,phone,address,id_number,job,collateral,guarantor,guar
         
         today = date.today()
         today_str = today.strftime("%Y-%m-%d")
-        cursor.execute("INSERT INTO borrowers (full_name,phone,address,occupation,collateral,id_number,guarantor_name,guarantor_phone,date_registered) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s)", (full_name.title(),phone,address.title(),id_number,job.title(),collateral.title(),guarantor.title(),guarantorphone, today_str))
+        query = "INSERT INTO borrowers (full_name,phone,address,occupation,collateral,id_number,guarantor_name,guarantor_phone,date_registered) VALUES(%s,%s,%s,%s,%s,%s,%s,%s,%s)"
+        values = (full_name.title(),phone,address.title(),job.title(),collateral.title(),id_number,guarantor.title(),guarantorphone, today_str)
+        cursor.execute(query,values)
         
         connection.commit()
         cursor.close()

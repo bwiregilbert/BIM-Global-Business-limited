@@ -2,7 +2,7 @@ import tkinter as tk
 from tkinter import messagebox, ttk
 from database_setup import get_connection
 
-def open_edit_borrower(borrower_id, full_name, phone, address, id_number, table_window):
+def open_edit_borrower(borrower_id, full_name, phone, address,occupation,collateral, id_number,guarantor_name,guarantor_phone, table_window):
     win = tk.Tk()
     win.title("Edit Borrower")
     win.geometry("450x400")
@@ -18,45 +18,74 @@ def open_edit_borrower(borrower_id, full_name, phone, address, id_number, table_
 
     # Full Name
     tk.Label(win, text="Full Name *", bg="navy", fg="white", font=("Arial", 10)).pack()
-    name_entry = tk.Entry(win, font=("Arial", 11), width=30)
+    name_entry = tk.Entry(win, font=("Arial"), width=30)
     name_entry.insert(0, full_name)
     name_entry.pack(pady=5)
 
     # Phone
     tk.Label(win, text="Phone Number *", bg="navy", fg="white", font=("Arial", 10)).pack()
-    phone_entry = tk.Entry(win, font=("Arial", 11), width=30)
+    phone_entry = tk.Entry(win, font=("Arial"), width=30)
     phone_entry.insert(0, phone)
     phone_entry.pack(pady=5)
 
     # Address
     tk.Label(win, text="Address", bg="navy", fg="white", font=("Arial", 10)).pack()
-    address_entry = tk.Entry(win, font=("Arial", 11), width=30)
+    address_entry = tk.Entry(win, font=("Arial"), width=30)
     address_entry.insert(0, address if address else "")
     address_entry.pack(pady=5)
 
     # ID Number
     tk.Label(win, text="National ID Number *", bg="navy", fg="white", font=("Arial", 10)).pack()
-    id_entry = tk.Entry(win, font=("Arial", 11), width=30)
+    id_entry = tk.Entry(win, font=("Arial"), width=30)
     id_entry.insert(0, id_number)
     id_entry.pack(pady=5)
+    
+    # occupation
+    tk.Label(win,text="Occupation",bg="navy",fg="white",font=("Arial",10)).pack()
+    occupation_entry = tk.Entry(win,font=("Arial"),width=30)
+    occupation_entry.insert(0,occupation)
+    occupation_entry.pack(pady=5)
+
+    # collateral
+    tk.Label(win,text="Collateral",bg="navy",fg="white",font=("Arial",10)).pack()
+    collateral_entry = tk.Entry(win,font=("Arial"),width=30)
+    collateral_entry.insert(0,collateral)
+    collateral_entry.pack(pady=5)
+
+    # guarantor name
+    tk.Label(win,text="Guarantor name",bg="navy",fg="white",font=("Arial",10)).pack()
+    guarantorname_entry = tk.Entry(win,font=("Arial"),width=30)
+    guarantorname_entry.insert(0,guarantor_name)
+    guarantorname_entry.pack(pady=5)
+
+    #guarantor phone
+    tk.Label(win,text="Guarantor phone",bg="navy",fg="white",font=("Arial",10)).pack()
+    guarantorphone_entry = tk.Entry(win,font=("Arial"),width=30)
+    guarantorphone_entry.insert(0,guarantor_phone)
+    guarantorphone_entry.pack(pady=5)
 
     def update_borrower():
-        new_name = name_entry.get()
-        new_phone = phone_entry.get()
-        new_address = address_entry.get()
-        new_id = id_entry.get()
+        new_name = name_entry.get().strip()
+        new_phone = phone_entry.get().strip()
+        new_address = address_entry.get().strip()
+        new_id = id_entry.get().strip()
+        new_occupation = occupation_entry.get().strip()
+        new_guarantorphone = guarantorphone_entry.get().strip()
+        new_guarantorname = guarantorname_entry.get().strip()
+        new_collateral = collateral_entry.get().strip()
 
-        if new_name == "" or new_phone == "" or new_id == "":
+        if not new_name or not new_phone or not new_address or not new_id or not new_guarantorname or not new_guarantorphone or not new_occupation or not new_collateral:
             messagebox.showwarning("Warning", "Please fill in all required fields!")
             return
 
         try:
             connection = get_connection()
             cursor = connection.cursor()
-            cursor.execute(
-                "UPDATE borrowers SET full_name=%s, phone=%s, address=%s, id_number=%s WHERE id=%s",
-                (new_name, new_phone, new_address, new_id, borrower_id)
-            )
+            query = "UPDATE borrowers SET full_name=%s, phone=%s, address=%s,occupation=%s, collateral=%s, id_number=%s,guarantor_name=%s, guarantor_phone=%s  WHERE id=%s"
+            values = (new_name, new_phone, new_address,new_occupation,new_collateral, new_id,new_guarantorname,new_guarantorphone, borrower_id)
+
+            cursor.execute(query,values)
+
             connection.commit()
             cursor.close()
             connection.close()
@@ -105,7 +134,10 @@ def search(search_entry, table):
         cursor = connection.cursor()
         cursor.execute("""
             SELECT borrowers.id, borrowers.full_name, borrowers.phone,
-            borrowers.address, borrowers.id_number, borrowers.date_registered,
+            borrowers.address,borrowers.occupation,borrowers.collateral,
+            borrowers.id_number,
+            borrowers.guarantor_name,
+            borrowers.guarantor_phone, borrowers.date_registered,
             COUNT(loans.id) as total_loans
             FROM borrowers
             LEFT JOIN loans ON borrowers.id = loans.borrower_id
@@ -139,7 +171,9 @@ def load_all_borrowers(table):
         cursor = connection.cursor()
         cursor.execute("""
             SELECT borrowers.id, borrowers.full_name, borrowers.phone,
-            borrowers.address, borrowers.id_number, borrowers.date_registered,
+            borrowers.address,borrowers.occupation,
+            borrowers.collateral,borrowers.id_number,
+            borrowers.guarantor_name,borrowers.guarantor_phone,borrowers.date_registered,
             COUNT(loans.id) as total_loans
             FROM borrowers
             LEFT JOIN loans ON borrowers.id = loans.borrower_id
@@ -165,7 +199,7 @@ def delete_selected(table, win):
     values = table.item(selected[0])["values"]
     borrower_id = values[0]
     full_name = values[1]
-    total_loans = values[6]
+    total_loans = values[10]
 
     # Check if borrower has loans
     if int(total_loans) > 0:
@@ -208,8 +242,24 @@ def edit_selected(table, win):
     phone = values[2]
     address = values[3]
     id_number = values[4]
+    occupation = values[5]
+    collateral = values[6]
+    guarantor_name = values[7]
+    guarantor_phone = values[8]
 
-    open_edit_borrower(borrower_id, full_name, phone, address, id_number, win)
+
+    open_edit_borrower(
+        borrower_id,
+        full_name,
+        phone,
+        address,
+        id_number,
+        occupation,
+        collateral,
+        guarantor_name,
+        guarantor_phone,
+        win
+        )
 
 def open_search_borrower_window():
     win = tk.Tk()
@@ -250,7 +300,19 @@ def open_search_borrower_window():
     table = ttk.Treeview(
         frame,
         yscrollcommand=scrollbar.set,
-        columns=("id", "full_name", "phone", "address", "id_number", "date_registered", "total_loans"),
+        columns=(
+            "id",
+            "full_name",
+            "phone",
+            "address",
+            "occupation",
+            "collateral",
+            "id_number",
+            "guarantor_name",
+            "guarantor_phone",
+            "date_registered",
+            "total_loans"
+            ),
         show="headings"
     )
 
@@ -258,7 +320,11 @@ def open_search_borrower_window():
     table.heading("full_name", text="Full Name")
     table.heading("phone", text="Phone")
     table.heading("address", text="Address")
+    table.heading("occupation", text="Occupation")
+    table.heading("collateral", text="Collateral")
     table.heading("id_number", text="ID Number")
+    table.heading("guarantor_name", text="Guarantor name")
+    table.heading("guarantor_phone", text="Guarantor phone")
     table.heading("date_registered", text="Date Registered")
     table.heading("total_loans", text="Total Loans")
 
@@ -266,7 +332,11 @@ def open_search_borrower_window():
     table.column("full_name", width=150)
     table.column("phone", width=100)
     table.column("address", width=100)
+    table.column("occupation",width=100)
+    table.column("collateral",width=100)
     table.column("id_number", width=100)
+    table.column("guarantor_name",width=150)
+    table.column("guarantor_phone",width=100)
     table.column("date_registered", width=100)
     table.column("total_loans", width=80)
 
@@ -314,14 +384,14 @@ def open_search_borrower_window():
         bg="red",
         fg="white",
         width=15,
-        command=lambda: delete_selected(table, win)
+        command=lambda: delete_selected(table,win)
     ).pack(side="left", padx=10)
 
     tk.Button(
         btn_frame,
         text="Close",
         font=("Arial", 10),
-        bg="red",
+        bg="red", 
         fg="white",
         width=10,
         command=win.destroy

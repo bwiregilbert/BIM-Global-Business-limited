@@ -52,19 +52,23 @@ def open_login_window():
     main_frame.pack() 
     
     # username
-    tk.Label(main_frame, text="Username:", bg="navy", fg="white", font=("Arial", 14)).grid(row=0,column=0,pady=10,padx=10)
-
+    tk.Label(main_frame, text="Username:", bg="navy", fg="white", font=("Arial", 14)).grid(row=0,column=0)
     username_entry = tk.Entry(main_frame, font=('Arial',11), width=25)
-    username_entry.grid(row=0,column=1,pady=(10,5),padx=10)
+    username_entry.grid(row=1,column=0,pady=10)
 
     #password
-    tk.Label(main_frame, text="Password:", bg="navy", fg="white", font=('Arial', 14)).grid(row=1,column=0,pady=10,padx=10)
-
+    tk.Label(main_frame, text="Password:", bg="navy", fg="white", font=('Arial', 14)).grid(row=2,column=0)
     password_entry = tk.Entry(main_frame, font=('Arial',11), show="*", width=25)
-    password_entry.grid(row=1,column=1,pady=(10,5),padx=10)
+    password_entry.grid(row=3,column=0,pady=10)
 
     # Login button
-    tk.Button(main_frame, text="LOGIN", font=("Arial", 11, "bold"), bg="orange",fg="white", width=15, command=lambda:login(username_entry.get().strip(),password_entry.get().strip(),window)).grid(row=2,column=1,columnspan=2,pady=(10,0))
+    tk.Button(main_frame, 
+     text="LOGIN", 
+     font=("Arial", 11, "bold"), 
+     bg="orange",
+     fg="white", 
+     width=15, 
+     command=lambda:login(username_entry.get().strip(),password_entry.get().strip(),window)).grid(row=4,column=0,pady=10)
 
     # Start the window 
     window.mainloop()

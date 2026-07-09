@@ -1,9 +1,10 @@
 import tkinter as tk
 from tkinter import messagebox
 from database_setup import get_connection
-import datetime
+import datetime as dt
 
 def get_active_loans():
+    '''Returns a list of tuples with active loans from two tables loans and borrowers'''
     connection = get_connection()
     cursor = connection.cursor()
     cursor.execute("""
@@ -23,7 +24,7 @@ def save_repayment(loan_id, amount_paid, window):
         return
 
     try:
-        date_paid = datetime.date.today().isoformat()
+        date_paid = dt.date.today().isoformat()
         connection = get_connection()
         cursor = connection.cursor()
 
@@ -73,7 +74,7 @@ def open_record_repayment_window():
     tk.Label(
         win,
         text="Record Loan Repayment",
-        font=("Arial", 14, "bold"),
+        font=("Arial", 25, "bold"),
         bg="navy",
         fg="white"
     ).pack(pady=15)
@@ -112,7 +113,7 @@ def open_record_repayment_window():
         height=2,
         command=lambda: save_repayment(
             selected_loan.get().split(" - ")[0],
-            amount_entry.get(),
+            amount_entry.get().strip(),
             win
         )
     ).pack(pady=20)
@@ -128,3 +129,6 @@ def open_record_repayment_window():
     ).pack()
 
     win.mainloop()
+
+if __name__ == "__main__":
+    open_record_repayment_window()    
