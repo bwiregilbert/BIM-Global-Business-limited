@@ -81,7 +81,7 @@ def save_brrower(full_name, phone, address, id_number, job,
 def open_register_borrower_window():
     win = tk.Tk()
     win.title("Register Borrower")
-    win.geometry("500x620")
+    win.geometry("520x640")
     win.configure(bg="navy")
 
     tk.Label(
@@ -96,77 +96,73 @@ def open_register_borrower_window():
     frame1 = tk.Frame(win, relief="raised", bg="navy")
     frame1.pack(pady=10)
 
-    # ── Full Name ──────────────────────────────────────────────────
+    # ── Row 0-1: Full Name | Address ───────────────────────────────
     tk.Label(frame1, text="Full Name *", bg="navy", fg="white",
              font=("Arial", 10)).grid(row=0, column=0, sticky="w")
     name_entry = tk.Entry(frame1, font=("Arial", 13), width=28)
     name_entry.grid(row=1, column=0, padx=10, pady=6)
 
-    # ── Address ────────────────────────────────────────────────────
     tk.Label(frame1, text="Address *", bg="navy", fg="white",
              font=("Arial", 10)).grid(row=0, column=1, sticky="w")
     address_entry = tk.Entry(frame1, font=("Arial", 13), width=28)
     address_entry.grid(row=1, column=1, padx=10, pady=6)
 
-    # ── Phone ──────────────────────────────────────────────────────
+    # ── Row 2-3: Phone Number | National ID Number ─────────────────
     tk.Label(frame1, text="Phone Number *", bg="navy", fg="white",
              font=("Arial", 10)).grid(row=2, column=0, sticky="w")
     phone_entry = tk.Entry(frame1, font=("Arial", 13), width=28)
     phone_entry.grid(row=3, column=0, padx=10, pady=6)
 
-    # ── Occupation ─────────────────────────────────────────────────
-    tk.Label(frame1, text="Occupation *", bg="navy", fg="white",
-             font=("Arial", 10)).grid(row=2, column=1, sticky="w")
-    occupation_entry = tk.Entry(frame1, font=("Arial", 13), width=28)
-    occupation_entry.grid(row=3, column=1, padx=10, pady=6)
-
-    # ── National ID ────────────────────────────────────────────────
     tk.Label(frame1, text="National ID Number *", bg="navy", fg="white",
-             font=("Arial", 10)).grid(row=4, column=0, sticky="w")
+             font=("Arial", 10)).grid(row=2, column=1, sticky="w")
     id_entry = tk.Entry(frame1, font=("Arial", 13), width=28)
-    id_entry.grid(row=5, column=0, padx=10, pady=6)
+    id_entry.grid(row=3, column=1, padx=10, pady=6)
 
-    # ── Collateral Type ────────────────────────────────────────────
+    # ── Row 4-5: Occupation | Collateral Type ──────────────────────
+    tk.Label(frame1, text="Occupation *", bg="navy", fg="white",
+             font=("Arial", 10)).grid(row=4, column=0, sticky="w")
+    occupation_entry = tk.Entry(frame1, font=("Arial", 13), width=28)
+    occupation_entry.grid(row=5, column=0, padx=10, pady=6)
+
     tk.Label(frame1, text="Collateral Type *", bg="navy", fg="white",
              font=("Arial", 10)).grid(row=4, column=1, sticky="w")
-    collateral_type_var = tk.StringVar(value="Car")
+    collateral_type_var = tk.StringVar(win, value="Car")
     collateral_type_menu = tk.OptionMenu(
         frame1,
         collateral_type_var,
         "Car", "Land", "TV", "Motorcycle", "Electronics", "Other",
     )
     collateral_type_menu.config(font=("Arial", 12), width=24, bg="white")
+    collateral_type_menu["textvariable"] = collateral_type_var
     collateral_type_menu.grid(row=5, column=1, padx=10, pady=6)
 
-    # ── Item Description / Model ───────────────────────────────────
+    # ── Row 6-7: Item Description / Model | Size / Dimensions ──────
     tk.Label(frame1, text="Item Description / Model *", bg="navy", fg="white",
              font=("Arial", 10)).grid(row=6, column=0, sticky="w")
     collateral_desc_entry = tk.Entry(frame1, font=("Arial", 13), width=28)
     collateral_desc_entry.grid(row=7, column=0, padx=10, pady=6)
 
-    # ── Size / Dimensions ──────────────────────────────────────────
     tk.Label(frame1, text="Size / Dimensions", bg="navy", fg="white",
              font=("Arial", 10)).grid(row=6, column=1, sticky="w")
     collateral_size_entry = tk.Entry(frame1, font=("Arial", 13), width=28)
     collateral_size_entry.grid(row=7, column=1, padx=10, pady=6)
 
-    # ── Location ───────────────────────────────────────────────────
+    # ── Row 8-9: Location | Guarantor Name ─────────────────────────
     tk.Label(frame1, text="Location", bg="navy", fg="white",
              font=("Arial", 10)).grid(row=8, column=0, sticky="w")
     collateral_loc_entry = tk.Entry(frame1, font=("Arial", 13), width=28)
     collateral_loc_entry.grid(row=9, column=0, padx=10, pady=6)
 
-    # ── Guarantor Name ─────────────────────────────────────────────
     tk.Label(frame1, text="Guarantor Name *", bg="navy", fg="white",
-             font=("Arial", 10)).grid(row=10, column=0, sticky="w")
+             font=("Arial", 10)).grid(row=8, column=1, sticky="w")
     guarantor_entry = tk.Entry(frame1, font=("Arial", 13), width=28)
-    guarantor_entry.grid(row=11, column=0, padx=10, pady=6)
+    guarantor_entry.grid(row=9, column=1, padx=10, pady=6)
 
-    # ── Guarantor Phone ────────────────────────────────────────────
+    # ── Row 10-11: Guarantor Phone ─────────────────────────────────
     tk.Label(frame1, text="Guarantor Phone *", bg="navy", fg="white",
-             font=("Arial", 10)).grid(row=10, column=1, sticky="w")
+             font=("Arial", 10)).grid(row=10, column=0, sticky="w")
     GPhone_entry = tk.Entry(frame1, font=("Arial", 13), width=28)
-    GPhone_entry.grid(row=11, column=1, padx=10, pady=6)
+    GPhone_entry.grid(row=11, column=0, padx=10, pady=6)
 
     # ── Buttons ────────────────────────────────────────────────────
     frame2 = tk.Frame(win, bg="navy", relief="raised")
