@@ -24,13 +24,15 @@ def save_repayment(loan_id, amount_paid, window):
         return
 
     try:
-        date_paid = dt.date.today().isoformat()
+        now = dt.datetime.now()
+        date_paid = now.date().isoformat()
+        time_paid = now.strftime("%H:%M:%S")
         connection = get_connection()
         cursor = connection.cursor()
 
         # Save repayment
-        sql = "INSERT INTO repayments (loan_id, amount_paid, date_paid) VALUES (%s, %s, %s)"
-        values = (loan_id, amount_paid, date_paid)
+        sql = "INSERT INTO repayments (loan_id, amount_paid, date_paid, time_paid) VALUES (%s, %s, %s, %s)"
+        values = (loan_id, amount_paid, date_paid, time_paid)
         cursor.execute(sql, values)
 
         # Check total paid vs loan amount
@@ -68,7 +70,7 @@ def save_repayment(loan_id, amount_paid, window):
 def open_record_repayment_window():
     win = tk.Tk()
     win.title("Record Repayment")
-    win.geometry("450x350")
+    win.geometry("450x380")
     win.configure(bg="navy")
 
     tk.Label(
@@ -80,7 +82,7 @@ def open_record_repayment_window():
     ).pack(pady=15)
 
     # Loan selection
-    tk.Label(win, text="Select Loan *", bg="navy", fg="white", font=("Arial", 10)).pack()
+    tk.Label(win, text="Select Active Loan *", bg="navy", fg="white", font=("Arial", 10)).pack()
 
     loans = get_active_loans()
     loan_options = [f"{l[0]} - {l[1]} - UGX {l[2]:,.0f}" for l in loans]
@@ -90,24 +92,25 @@ def open_record_repayment_window():
         win.destroy()
         return
 
-    selected_loan = tk.StringVar()
+    selected_loan = tk.StringVar(win)
     selected_loan.set(loan_options[0])
 
     loan_menu = tk.OptionMenu(win, selected_loan, *loan_options)
-    loan_menu.config(font=("Arial", 10), width=30)
-    loan_menu.pack(pady=5)
+    loan_menu.config(font=("Arial", 10), width=35, bg="white", fg="black")
+    loan_menu["textvariable"] = selected_loan
+    loan_menu.pack(pady=8)
 
     # Amount paid
     tk.Label(win, text="Amount Paid (UGX) *", bg="navy", fg="white", font=("Arial", 10)).pack()
     amount_entry = tk.Entry(win, font=("Arial", 11), width=30)
-    amount_entry.pack(pady=5)
+    amount_entry.pack(pady=8)
 
     # Save Button
     tk.Button(
         win,
         text="SAVE REPAYMENT",
         font=("Arial", 11, "bold"),
-        bg="purple",
+        bg="green",
         fg="white",
         width=20,
         height=2,
@@ -116,7 +119,7 @@ def open_record_repayment_window():
             amount_entry.get().strip(),
             win
         )
-    ).pack(pady=20)
+    ).pack(pady=15)
 
     tk.Button(
         win,

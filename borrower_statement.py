@@ -96,10 +96,10 @@ def query_borrower_data(borrower_id: int) -> dict:
             # -- repayments for this loan, ordered by date_paid ASC --
             cursor.execute(
                 """
-                SELECT id, amount_paid, date_paid
+                SELECT id, amount_paid, date_paid, time_paid
                 FROM repayments
                 WHERE loan_id = %s
-                ORDER BY date_paid ASC
+                ORDER BY date_paid ASC, time_paid ASC
                 """,
                 (loan_id,)
             )
@@ -110,6 +110,7 @@ def query_borrower_data(borrower_id: int) -> dict:
                     "id": r[0],
                     "amount_paid": Decimal(str(r[1])),
                     "date_paid": r[2],
+                    "time_paid": r[3],  # may be None for old records
                 }
                 for r in repayment_rows
             ]
@@ -293,19 +294,21 @@ def generate_statement_pdf(borrower_data: dict) -> str:
 
             # Table header
             table_data = [
-                ["No.", "Date Paid", "Amount Paid (UGX)", "Running Total (UGX)", "Remaining Balance (UGX)"]
+                ["No.", "Date Paid", "Time Paid", "Amount Paid (UGX)", "Running Total (UGX)", "Remaining Balance (UGX)"]
             ]
 
             for idx, row in enumerate(rows_with_balance, start=1):
+                time_str = str(row["time_paid"]) if row.get("time_paid") else "—"
                 table_data.append([
                     str(idx),
                     str(row["date_paid"]),
+                    time_str,
                     f"{float(row['amount_paid']):,.0f}",
                     f"{float(row['running_total']):,.0f}",
                     f"{float(row['remaining_balance']):,.0f}",
                 ])
 
-            col_widths = [0.5 * inch, 1.2 * inch, 1.6 * inch, 1.6 * inch, 1.8 * inch]
+            col_widths = [0.4*inch, 1.1*inch, 0.9*inch, 1.4*inch, 1.4*inch, 1.5*inch]
             repayment_table = Table(table_data, colWidths=col_widths)
             repayment_table.setStyle(TableStyle([
                 # Header row
@@ -393,9 +396,11 @@ def open_borrower_statement_window(parent):
         bg="white",
     ).pack(anchor="w", pady=(0, 5))
 
-    selected_var = tk.StringVar(value=borrower_options[0])
+    selected_var = tk.StringVar(win, value=borrower_options[0])
+    selected_var.set(borrower_options[0])
     option_menu = tk.OptionMenu(select_frame, selected_var, *borrower_options)
     option_menu.config(font=("Arial", 10), width=30, bg="white")
+    option_menu["textvariable"] = selected_var
     option_menu.pack(anchor="w")
 
     # ---- Generate button action ----
