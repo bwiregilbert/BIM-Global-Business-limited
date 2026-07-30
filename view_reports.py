@@ -365,9 +365,10 @@ def open_view_reports_window():
     # Status dropdown
     tk.Label(filter_frame, text="Status:", bg="navy", fg="white",
              font=("Arial", 10)).grid(row=0, column=6, padx=5, pady=4, sticky="e")
-    status_var = tk.StringVar(value="All")
+    status_var = tk.StringVar(win, value="All")
     status_menu = tk.OptionMenu(filter_frame, status_var, "All", "Active", "Completed", "Overdue")
-    status_menu.config(font=("Arial", 10), width=10)
+    status_menu.config(font=("Arial", 10), width=10, textvariable=status_var)
+    status_menu["textvariable"] = status_var
     status_menu.grid(row=0, column=7, padx=5, pady=4, sticky="w")
 
     # ── Table Frame ───────────────────────────────────────────────────────────
