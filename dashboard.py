@@ -1,19 +1,19 @@
 import tkinter as tk
-from  apply_loan import open_apply_loan_window
-from register_borrower import open_register_borrower_window
 from apply_loan import open_apply_loan_window
+from register_borrower import open_register_borrower_window
 from record_repayment import open_record_repayment_window
 from view_reports import open_view_reports_window
 from manage_users import open_manage_users_window
 from search_borrower import open_search_borrower_window
 from change_password import open_change_password_window
 from about import open_about_window
+from borrower_statement import open_borrower_statement_window
 
 def open_dashboard(username):
     
     dash = tk.Tk()
     dash.title("BIM Global - Dashboard")
-    dash.geometry("600x500")
+    dash.geometry("700x580")
     dash.configure(bg="navy")
     
     # Welcome message a top 
@@ -65,7 +65,7 @@ def open_dashboard(username):
               width=25,
               height=2,
               relief="raised",
-              command=open_apply_loan_window
+              command=lambda: open_apply_loan_window(parent=dash)
     ).grid(row=1,column=0,padx=10,pady=10)
     
     # record repayment button
@@ -119,6 +119,19 @@ def open_dashboard(username):
         relief="raised",
         command=open_manage_users_window
     ).grid(row=1,column=2,padx=10,pady=10)
+
+    # repayment statement button
+    tk.Button(
+        btn_frame,
+        text="Repayment Statement",
+        font=("Arial", 12, "bold"),
+        bg="#635e5e",
+        fg="#cccccc",
+        width=25,
+        height=2,
+        relief="raised",
+        command=lambda: open_borrower_statement_window(dash)
+    ).grid(row=2, column=1, padx=10, pady=10)
     
     # Bottom buttons frame
     bottom_frame = tk.Frame(dash, bg="navy")

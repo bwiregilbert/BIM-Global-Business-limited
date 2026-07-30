@@ -51,8 +51,27 @@ def save_loan(borrower_id,borrower_name, amount, interest_rate, duration, window
     except Exception as e:
         messagebox.showerror("Error", f"Full error: {str(e)}")
 
-def open_apply_loan_window():
-    win = tk.Tk()
+def open_apply_loan_window(parent=None):
+    """
+    Open the Apply for Loan window.
+
+    If parent is provided (called from Dashboard): creates a tk.Toplevel(parent)
+    so the Dashboard remains the single tk.Tk root. The parent's mainloop drives
+    this window — no mainloop() call is made here.
+
+    If parent is None (standalone __main__ use): creates a temporary tk.Tk root,
+    then opens the window as a Toplevel of that root and starts mainloop() on the
+    temporary root.
+    """
+    if parent is None:
+        # Standalone mode: create a temporary root to host the Toplevel
+        root = tk.Tk()
+        root.withdraw()  # hide the blank root window
+        win = tk.Toplevel(root)
+    else:
+        root = None
+        win = tk.Toplevel(parent)
+
     win.title("Apply for Loan")
     win.geometry("450x450")
     win.configure(bg="navy")
@@ -60,21 +79,28 @@ def open_apply_loan_window():
     tk.Label(
         win,
         text="Apply for Loan",
-        font=("Arial",25, "bold"),
+        font=("Arial", 25, "bold"),
         bg="navy",
         fg="white"
     ).pack(pady=15)
 
     # Borrower selection
     tk.Label(win, text="Select Borrower *", bg="navy", fg="white", font=("Arial", 10)).pack()
-    
+
     borrowers = get_borrowers()
     borrower_names = [f"{b[0]} - {b[1]}" for b in borrowers]
-    
-    selected_borrower = tk.StringVar()
-    if borrower_names:
-        selected_borrower.set(borrower_names[0])
-    
+
+    if not borrower_names:
+        messagebox.showwarning("Warning", "No borrowers registered. Please register a borrower first.")
+        win.destroy()
+        if root is not None:
+            root.destroy()
+        return
+
+    # StringVar must be created relative to the window so it persists correctly
+    selected_borrower = tk.StringVar(win)
+    selected_borrower.set(borrower_names[0])
+
     borrower_menu = tk.OptionMenu(win, selected_borrower, *borrower_names)
     borrower_menu.config(font=("Arial", 10), width=25)
     borrower_menu.pack(pady=5)
@@ -123,7 +149,10 @@ def open_apply_loan_window():
         command=win.destroy
     ).pack()
 
-    win.mainloop()
+    if root is not None:
+        # Standalone mode: start the event loop on the temporary root
+        root.mainloop()
+
 
 if __name__ == "__main__":
-    open_apply_loan_window()    
+    open_apply_loan_window()
