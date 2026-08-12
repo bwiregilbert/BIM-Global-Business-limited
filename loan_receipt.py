@@ -8,6 +8,36 @@ from reportlab.lib.units import inch
 import datetime
 import os
 
+def get_loan_repayment_summary(loan_id):
+    """
+    Query the repayments and loan tables to get:
+    - total_paid: sum of all repayments made for this loan
+    - loan_status: current status from the loans table
+    Returns (total_paid, remaining_balance, loan_status)
+    """
+    try:
+        from database_setup import get_connection
+        connection = get_connection()
+        cursor = connection.cursor()
+
+        # Get current loan status
+        cursor.execute("SELECT status, amount FROM loans WHERE id = %s", (loan_id,))
+        row = cursor.fetchone()
+        loan_status = row[0] if row else "Active"
+        loan_amount = float(row[1]) if row else 0
+
+        # Get total paid
+        cursor.execute("SELECT COALESCE(SUM(amount_paid), 0) FROM repayments WHERE loan_id = %s", (loan_id,))
+        total_paid = float(cursor.fetchone()[0])
+
+        cursor.close()
+        connection.close()
+
+        remaining = max(0, loan_amount - total_paid)  # never go below 0
+        return total_paid, remaining, loan_status
+    except Exception:
+        return 0.0, None, "Active"
+
 def generate_receipt(loan_id, borrower_name, amount, interest_rate, duration, date_issued, due_date):
     
     # Create filename
@@ -73,26 +103,33 @@ def generate_receipt(loan_id, borrower_name, amount, interest_rate, duration, da
     interest_amount = float(amount) * float(interest_rate) / 100
     total_payable = float(amount) + interest_amount
 
+    total_paid, remaining_balance, loan_status = get_loan_repayment_summary(loan_id)
+    if remaining_balance is None:
+        remaining_balance = total_payable  # fallback if DB query fails
+
     data = [
-        ["Receipt No:", f"REC-{loan_id:04d}"],
-        ["Date Issued:", str(date_issued)],
-        ["", ""],
-        ["BORROWER DETAILS", ""],
-        ["Borrower Name:", borrower_name],
-        ["", ""],
-        ["LOAN DETAILS", ""],
-        ["Loan Amount:", f"UGX {float(amount):,.0f}"],
-        ["Interest Rate:", f"{interest_rate}%"],
-        ["Interest Amount:", f"UGX {interest_amount:,.0f}"],
-        ["Total Payable:", f"UGX {total_payable:,.0f}"],
-        ["Duration:", f"{duration} Months"],
-        ["Date Issued:", str(date_issued)],
-        ["Due Date:", str(due_date)],
-        ["Status:", "ACTIVE"],
+        ["Receipt No:", f"REC-{loan_id:04d}"],           # 0
+        ["Date Issued:", str(date_issued)],               # 1
+        ["", ""],                                          # 2
+        ["BORROWER DETAILS", ""],                          # 3
+        ["Borrower Name:", borrower_name],                 # 4
+        ["", ""],                                          # 5
+        ["LOAN DETAILS", ""],                              # 6
+        ["Loan Amount:", f"UGX {float(amount):,.0f}"],     # 7
+        ["Interest Rate:", f"{interest_rate}%"],           # 8
+        ["Interest Amount:", f"UGX {interest_amount:,.0f}"],  # 9
+        ["Total Payable:", f"UGX {total_payable:,.0f}"],  # 10
+        ["Duration:", f"{duration} Months"],               # 11
+        ["Date Issued:", str(date_issued)],                # 12
+        ["Due Date:", str(due_date)],                      # 13
+        ["Total Paid:", f"UGX {total_paid:,.0f}"],         # 14
+        ["Remaining Balance:", f"UGX {remaining_balance:,.0f}"],  # 15
+        ["Status:", "COMPLETED" if loan_status == "Completed" else "ACTIVE"],  # 16
     ]
 
-    table = Table(data, colWidths=[2.5 * inch, 3.5 * inch])
-    table.setStyle(TableStyle([
+    balance_bg = colors.green if remaining_balance == 0 else colors.orange
+
+    table_style_commands = [
         # Header rows styling
         ("BACKGROUND", (0, 3), (1, 3), colors.darkblue),
         ("TEXTCOLOR", (0, 3), (1, 3), colors.white),
@@ -110,7 +147,18 @@ def generate_receipt(loan_id, borrower_name, amount, interest_rate, duration, da
         ("BACKGROUND", (0, 10), (1, 10), colors.orange),
         ("TEXTCOLOR", (0, 10), (1, 10), colors.white),
         ("FONTNAME", (0, 10), (1, 10), "Helvetica-Bold"),
-    ]))
+        # Total Paid row
+        ("BACKGROUND", (0, 14), (1, 14), colors.lightblue),
+        ("FONTNAME", (0, 14), (1, 14), "Helvetica-Bold"),
+        # Remaining Balance row
+        ("BACKGROUND", (0, 15), (1, 15), balance_bg),
+        ("TEXTCOLOR", (0, 15), (1, 15), colors.white),
+        ("FONTNAME", (0, 15), (1, 15), "Helvetica-Bold"),
+        ("FONTSIZE", (0, 15), (1, 15), 12),
+    ]
+
+    table = Table(data, colWidths=[2.5 * inch, 3.5 * inch])
+    table.setStyle(TableStyle(table_style_commands))
 
     story.append(table)
     story.append(Spacer(1, 0.3 * inch))
@@ -158,6 +206,11 @@ def show_receipt_window(loan_id, borrower_name, amount, interest_rate, duration,
     interest_amount = float(amount) * float(interest_rate) / 100
     total_payable = float(amount) + interest_amount
 
+    total_paid, remaining_balance, loan_status = get_loan_repayment_summary(loan_id)
+    if remaining_balance is None:
+        remaining_balance = total_payable
+    status_text = "COMPLETED" if loan_status == "Completed" else "ACTIVE"
+
     details = [
         ("Receipt No:", f"REC-{loan_id:04d}"),
         ("Borrower:", borrower_name),
@@ -167,7 +220,9 @@ def show_receipt_window(loan_id, borrower_name, amount, interest_rate, duration,
         ("Duration:", f"{duration} Months"),
         ("Date Issued:", str(date_issued)),
         ("Due Date:", str(due_date)),
-        ("Status:", "ACTIVE"),
+        ("Total Paid:", f"UGX {total_paid:,.0f}"),
+        ("Remaining Balance:", f"UGX {remaining_balance:,.0f}"),
+        ("Status:", status_text),
     ]
 
     for label, value in details:
@@ -175,6 +230,9 @@ def show_receipt_window(loan_id, borrower_name, amount, interest_rate, duration,
         row.pack(fill="x", padx=10, pady=3)
         tk.Label(row, text=label, font=("Arial", 10, "bold"), bg="white", width=15, anchor="w").pack(side="left")
         tk.Label(row, text=value, font=("Arial", 10), bg="white", anchor="w").pack(side="left")
+
+    if remaining_balance == 0:
+        details_frame.configure(bg="lightgreen")
 
     # Buttons
     btn_frame = tk.Frame(win, bg="navy")
